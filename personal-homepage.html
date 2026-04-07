@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>个人主页</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #050508;
+      --glass-bg: rgba(18, 18, 28, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --text: #e8e8ed;
+      --muted: #8b8b9a;
+      --accent-a: #6366f1;
+      --accent-b: #a855f7;
+      --accent-c: #ec4899;
+      --glow: rgba(99, 102, 241, 0.35);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Outfit", system-ui, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cursor-glow {
+      position: fixed;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(
+        circle,
+        rgba(99, 102, 241, 0.12) 0%,
+        rgba(168, 85, 247, 0.06) 35%,
+        transparent 70%
+      );
+      transform: translate(-50%, -50%);
+      transition: opacity 0.3s ease;
+      mix-blend-mode: screen;
+    }
+
+    .cursor-dot {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-a), var(--accent-c));
+      pointer-events: none;
+      z-index: 100;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 20px var(--glow);
+      transition: transform 0.15s ease-out, width 0.2s, height 0.2s;
+    }
+
+    .cursor-dot.hover {
+      width: 36px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(4px);
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: clamp(2rem, 6vw, 4rem) 1.5rem 6rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      margin-bottom: 1.75rem;
+    }
+
+    .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e, #4ade80);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(0.9); }
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 8vw, 4rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+      background: linear-gradient(
+        120deg,
+        #fff 0%,
+        #c4b5fd 25%,
+        #a78bfa 50%,
+        #f472b6 75%,
+        #fda4af 100%
+      );
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 8s ease infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { background-position: 0% center; }
+      50% { background-position: 100% center; }
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 32ch;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .card {
+      padding: 1.75rem;
+      border-radius: 20px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 4px 24px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(139, 92, 246, 0.25);
+      box-shadow:
+        0 12px 40px rgba(99, 102, 241, 0.12),
+        0 4px 24px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+      background: linear-gradient(90deg, #e0e7ff, #ddd6fe);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .card .mono {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      color: #a5b4fc;
+      margin-top: 1rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .links a {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.55rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background 0.25s, border-color 0.25s, transform 0.2s;
+    }
+
+    .links a:hover {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: rgba(99, 102, 241, 0.4);
+      transform: scale(1.02);
+    }
+
+    footer {
+      margin-top: 4rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      opacity: 0.8;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+      body { cursor: auto; }
+      .cursor-glow,
+      .cursor-dot { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="cursor-glow" id="cursorGlow"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="badge">可接单 · 远程友好</div>
+      <h1>你好，我是创作者</h1>
+      <p class="subtitle">全栈与视觉实验 · 用代码把想法做成可触摸的体验</p>
+    </header>
+
+    <section class="grid" aria-label="简介">
+      <article class="card">
+        <h2>关于我</h2>
+        <p>专注产品与交互，喜欢把复杂问题拆成清晰的界面与可靠的实现。业余时间折腾 WebGL、动效与工具链。</p>
+        <div class="mono">stack: TypeScript · React · Node · Rust（学习中）</div>
+      </article>
+      <article class="card">
+        <h2>最近在做什么</h2>
+        <p>设计系统组件库、个人知识库同步脚本，以及这个粒子背景的小玩具。</p>
+        <div class="links">
+          <a href="#" data-hover>GitHub</a>
+          <a href="#" data-hover>作品集</a>
+          <a href="#" data-hover>邮件</a>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      <p>© 2026 · 粒子与磨砂玻璃 · 仅供展示，链接请自行替换</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("particles");
+      const ctx = canvas.getContext("2d");
+      let w, h, particles, rafId;
+
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function resize() {
+        w = canvas.width = window.innerWidth * devicePixelRatio;
+        h = canvas.height = window.innerHeight * devicePixelRatio;
+        canvas.style.width = window.innerWidth + "px";
+        canvas.style.height = window.innerHeight + "px";
+        initParticles();
+      }
+
+      function initParticles() {
+        const count = Math.min(120, Math.floor((w * h) / (18000 * devicePixelRatio * devicePixelRatio)));
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 1.8 + 0.4,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: (Math.random() - 0.5) * 0.35,
+            alpha: Math.random() * 0.5 + 0.15,
+          });
+        }
+      }
+
+      let mx = w / 2,
+        my = h / 2;
+
+      function draw() {
+        ctx.fillStyle = "#050508";
+        ctx.fillRect(0, 0, w, h);
+
+        for (const p of particles) {
+          const dx = p.x - mx;
+          const dy = p.y - my;
+          const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+          const force = Math.min(120 / dist, 2);
+          p.x += p.vx + (dx / dist) * force * 0.08;
+          p.y += p.vy + (dy / dist) * force * 0.08;
+
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+          p.x = Math.max(0, Math.min(w, p.x));
+          p.y = Math.max(0, Math.min(h, p.y));
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * devicePixelRatio, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(180, 170, 255, ${p.alpha})`;
+          ctx.fill();
+        }
+
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const a = particles[i],
+              b = particles[j];
+            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (d < 100 * devicePixelRatio) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(120, 110, 200, ${0.12 * (1 - d / (100 * devicePixelRatio))})`;
+              ctx.lineWidth = 0.5 * devicePixelRatio;
+              ctx.stroke();
+            }
+          }
+        }
+
+        rafId = requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      if (!prefersReduced) {
+        draw();
+      } else {
+        ctx.fillStyle = "#050508";
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      document.addEventListener(
+        "mousemove",
+        (e) => {
+          mx = e.clientX * devicePixelRatio;
+          my = e.clientY * devicePixelRatio;
+        },
+        { passive: true }
+      );
+    })();
+
+    (function () {
+      const glow = document.getElementById("cursorGlow");
+      const dot = document.getElementById("cursorDot");
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (prefersReduced) return;
+
+      let x = 0,
+        y = 0;
+      let gx = 0,
+        gy = 0;
+
+      document.addEventListener(
+        "mousemove",
+        (e) => {
+          x = e.clientX;
+          y = e.clientY;
+          dot.style.left = x + "px";
+          dot.style.top = y + "px";
+        },
+        { passive: true }
+      );
+
+      function smoothFollow() {
+        gx += (x - gx) * 0.08;
+        gy += (y - gy) * 0.06;
+        glow.style.left = gx + "px";
+        glow.style.top = gy + "px";
+        requestAnimationFrame(smoothFollow);
+      }
+      smoothFollow();
+
+      document.querySelectorAll("[data-hover], a, button").forEach((el) => {
+        el.addEventListener("mouseenter", () => dot.classList.add("hover"));
+        el.addEventListener("mouseleave", () => dot.classList.remove("hover"));
+      });
+    })();
+  </script>
+</body>
+</html>
